@@ -1,0 +1,139 @@
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local player = Players.LocalPlayer
+
+local autoPrompt = false
+local autoClick = false
+local autoEquip = false
+
+
+---
+
+-- COORDENADA DO CLICK
+
+local X = 348
+local Y = 237
+
+
+---
+
+-- LOOP AUTO CLICK
+
+task.spawn(function()
+while true do
+if autoClick then
+VirtualInputManager:SendMouseButtonEvent(X, Y, 0, true, game, 1)
+VirtualInputManager:SendMouseButtonEvent(X, Y, 0, false, game, 1)
+end
+task.wait(0.3)
+end
+end)
+
+
+---
+
+-- LOOP AUTO EQUIP
+
+task.spawn(function()
+while true do
+
+if autoEquip then
+
+local char = player.Character    
+    local backpack = player:FindFirstChild("Backpack")    
+
+    if char and backpack then    
+            
+        local humanoid = char:FindFirstChildOfClass("Humanoid")    
+            
+        if humanoid then    
+                
+            for _,tool in ipairs(backpack:GetChildren()) do    
+                    
+                if tool:IsA("Tool") and autoEquip then    
+                    humanoid:EquipTool(tool)    
+                    task.wait(0.1)    
+                end    
+                    
+            end    
+                
+        end    
+            
+    end    
+        
+end    
+    
+task.wait(0.2)
+
+end
+
+end)
+
+
+---
+
+-- AUTO PROXIMITY
+
+ProximityPromptService.PromptShown:Connect(function(prompt)
+if autoPrompt then
+fireproximityprompt(prompt)
+end
+end)
+
+
+---
+
+-- DETECTAR CHAT
+
+local function conectarChat(plr)
+
+plr.Chatted:Connect(function(msg)
+
+msg = string.lower(msg)    
+
+if msg == "on" then    
+    autoPrompt = true    
+end    
+    
+if msg == "off" then    
+    autoPrompt = false    
+end    
+    
+if msg == "on1" then    
+    autoClick = true    
+end    
+    
+if msg == "off1" then    
+    autoClick = false    
+end    
+    
+-------------------------------------------------    
+-- DARK = LIGA TUDO    
+-------------------------------------------------    
+if msg == "dark" then    
+    autoPrompt = true    
+    autoClick = true    
+    autoEquip = true    
+end
+
+end)
+
+end
+
+
+---
+
+-- JOGADORES ATUAIS
+
+for _,plr in pairs(Players:GetPlayers()) do
+conectarChat(plr)
+end
+
+
+---
+
+-- NOVOS JOGADORES
+
+Players.PlayerAdded:Connect(conectarChat)
